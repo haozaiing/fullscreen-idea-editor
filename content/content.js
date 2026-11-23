@@ -72,14 +72,6 @@
           shift: false,
           meta: false,
         },
-        scratchHotkey: {
-          key: "1",
-          code: "Digit1",
-          ctrl: true,
-          alt: false,
-          shift: true,
-          meta: false,
-        },
         enableChromeCommand: true,
         enableLegacyCtrlShiftE: true,
         enableLegacyAltShiftE: false,
@@ -115,61 +107,15 @@
       shift: false,
       meta: false,
     };
-    const scratchHotkey = settings.scratchHotkey || {
-      key: "1",
-      code: "Digit1",
-      ctrl: true,
-      alt: false,
-      shift: true,
-      meta: false,
-    };
     window.postMessage(
       {
         source: MSG_TO_MAIN,
         openHotkey,
-        scratchHotkey,
         // 兼容旧注入：仅主键；无主键时不传以免误回退成 F1
         openKey: openHotkey.key || undefined,
       },
       "*"
     );
-  }
-
-  const SCRATCH_PING_KEY = "ideaFsScratchHandledAt";
-
-  function markScratchHandled() {
-    try {
-      chrome.storage.local.set({ [SCRATCH_PING_KEY]: Date.now() });
-    } catch (_) {
-      /* ignore */
-    }
-  }
-
-  function openScratchpad() {
-    markScratchHandled();
-    try {
-      chrome.runtime.sendMessage({ type: "OPEN_SCRATCHPAD" }, () => {
-        void chrome.runtime.lastError;
-      });
-    } catch (_) {
-      /* ignore */
-    }
-  }
-
-  /**
-   * 划词翻译做法：在 content script 隔离世界用 capture 监听组合键，
-   * 不依赖页面 body 是否冒泡、也不依赖 chrome://extensions/shortcuts 是否可改。
-   */
-  function isScratchShortcut(e) {
-    if (!e || e.defaultPrevented || e.isComposing) return false;
-    const hotkey = settings.scratchHotkey;
-    if (!hotkey || !hotkey.key) return false;
-    if (S && S.matchHotkey) return S.matchHotkey(e, hotkey);
-    // 无 settings 模块时的兜底：Ctrl+Shift+1 / Digit1
-    if (!e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey || e.repeat) return false;
-    if (e.code === "Digit1" || e.code === "Numpad1") return true;
-    const k = e.key === "!" ? "1" : e.key;
-    return k === "1";
   }
 
   function detectLanguage(text, hint) {
@@ -315,10 +261,6 @@
       pushSettingsToMainWorld();
       return;
     }
-    if (data.type === "scratch") {
-      openScratchpad();
-      return;
-    }
     if (data.type === "open") {
       if (isEditorOpen()) return;
       openEditor();
@@ -326,20 +268,9 @@
   }
   on(window, "message", onMainWorldMessage);
 
-  // 便贴：capture 阶段（参考 select-translate content.js）
-  function onScratchKeyDown(e) {
-    if (!alive) return;
-    if (!isScratchShortcut(e)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    openScratchpad();
-  }
-  on(document, "keydown", onScratchKeyDown, true);
-
   // Optional legacy combos still in content script (not Nacos F1 path)
   function onLegacyKeyDown(e) {
     if (!alive) return;
-    if (isScratchShortcut(e)) return;
     if (!isLegacyOpenShortcut(e)) return;
     if (isEditorOpen()) return;
     e.preventDefault();
@@ -388,14 +319,6 @@
           ctrl: false,
           alt: false,
           shift: false,
-          meta: false,
-        },
-        scratchHotkey: raw.scratchHotkey || {
-          key: "1",
-          code: "Digit1",
-          ctrl: true,
-          alt: false,
-          shift: true,
           meta: false,
         },
         enableChromeCommand:

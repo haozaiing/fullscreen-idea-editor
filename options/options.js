@@ -3,14 +3,11 @@
 
   const S = window.IdeaFsSettings;
   const hotkeyInput = document.getElementById("hotkeyInput");
-  const scratchHotkeyInput = document.getElementById("scratchHotkeyInput");
   const legacyCtrlShiftE = document.getElementById("legacyCtrlShiftE");
   const legacyAltShiftE = document.getElementById("legacyAltShiftE");
   const enableChromeCommand = document.getElementById("enableChromeCommand");
   const btnResetHotkey = document.getElementById("btnResetHotkey");
   const btnClearHotkey = document.getElementById("btnClearHotkey");
-  const btnResetScratchHotkey = document.getElementById("btnResetScratchHotkey");
-  const btnClearScratchHotkey = document.getElementById("btnClearScratchHotkey");
   const btnSave = document.getElementById("btnSave");
   const btnOpenShortcuts = document.getElementById("btnOpenShortcuts");
   const chromeCommand = document.getElementById("chromeCommand");
@@ -27,7 +24,6 @@
 
   function paint() {
     hotkeyInput.value = S.formatHotkeyLabel(draft.openHotkey);
-    scratchHotkeyInput.value = S.formatHotkeyLabel(draft.scratchHotkey);
     legacyCtrlShiftE.checked = !!draft.enableLegacyCtrlShiftE;
     legacyAltShiftE.checked = !!draft.enableLegacyAltShiftE;
     enableChromeCommand.checked = !!draft.enableChromeCommand;
@@ -64,7 +60,6 @@
   }
 
   bindHotkeyCapture(hotkeyInput, "openHotkey");
-  bindHotkeyCapture(scratchHotkeyInput, "scratchHotkey");
 
   btnResetHotkey.addEventListener("click", () => {
     draft.openHotkey = { ...S.DEFAULT_HOTKEY };
@@ -73,16 +68,6 @@
 
   btnClearHotkey.addEventListener("click", () => {
     draft.openHotkey = S.emptyHotkey();
-    paint();
-  });
-
-  btnResetScratchHotkey.addEventListener("click", () => {
-    draft.scratchHotkey = { ...S.DEFAULT_SCRATCH_HOTKEY };
-    paint();
-  });
-
-  btnClearScratchHotkey.addEventListener("click", () => {
-    draft.scratchHotkey = S.emptyHotkey();
     paint();
   });
 

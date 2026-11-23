@@ -3,10 +3,9 @@
  * 在 document.body 上监听 keydown，对触发键 preventDefault，
  * 避免 Chrome 帮助页抢走 F1。支持组合键（ctrl/alt/shift/meta + key）。
  *
- * 另支持「临时便贴」快捷键（默认 Ctrl+Shift+1）。
- *
  * 必须运行在页面主世界（非 content-script 隔离世界）。
  * 与 content script 通过 window.postMessage 桥接。
+ * 临时便贴仅走 chrome.commands 全局快捷键，不在此监听。
  */
 (function () {
   "use strict";
@@ -27,15 +26,6 @@
     ctrl: false,
     alt: false,
     shift: false,
-    meta: false,
-  };
-
-  var scratchHotkey = {
-    key: "1",
-    code: "Digit1",
-    ctrl: true,
-    alt: false,
-    shift: true,
     meta: false,
   };
 
@@ -100,12 +90,6 @@
   }
 
   function onKeyDown(e) {
-    // 便贴优先于输入框编辑，避免组合键重叠时误开编辑器
-    if (matchHotkey(e, scratchHotkey)) {
-      e.preventDefault();
-      post("scratch", e);
-      return;
-    }
     if (matchHotkey(e, openHotkey)) {
       e.preventDefault();
       post("open", e);
@@ -133,11 +117,6 @@
         shift: false,
         meta: false,
       };
-    }
-
-    if (data.scratchHotkey) {
-      var nextScratch = normalizeIncomingHotkey(data.scratchHotkey);
-      if (nextScratch) scratchHotkey = nextScratch;
     }
   }
 

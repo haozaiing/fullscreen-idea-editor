@@ -2,16 +2,19 @@
  * MV3 service worker: 输入框全屏编辑 + 临时便贴独立窗口单例。
  *
  * 便贴快捷键对齐「梦想划词翻译」召唤窗：
- * - manifest commands + global:true（Ctrl+Shift+0..9 可全局）
- * - 页面内 content script capture 再兜一层（划词翻译 select-translate 做法）
+ * - 仅 manifest commands + global:true（Ctrl+Shift+0..9 可全局）
  */
 
 const MENU_ID = "open-fullscreen-editor";
 const MENU_SCRATCH_ID = "open-scratchpad";
 const SCRATCH_WIN_KEY = "scratchWindowId";
-const SCRATCH_PING_KEY = "ideaFsScratchHandledAt";
-const SCRATCH_DEDUPE_MS = 2500;
-const SCRATCH_DEDUPE_DELAY = 180;
+/** 持久化上次位置/尺寸（对齐划词翻译：关窗后再开仍在原处） */
+const SCRATCH_BOUNDS_KEY = "scratchWindowBounds";
+const SCRATCH_DEFAULT_BOUNDS = {
+  width: 960,
+  height: 720,
+  state: "normal",
+};
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
@@ -72,16 +75,6 @@ async function refreshOpenTabs() {
         }
       })
     );
-  }
-}
-
-async function pageHandledScratchRecently() {
-  try {
-    const data = await chrome.storage.local.get([SCRATCH_PING_KEY]);
-    const at = Number(data?.[SCRATCH_PING_KEY] || 0);
-    return Date.now() - at < SCRATCH_DEDUPE_MS;
-  } catch (_) {
-    return false;
   }
 }
 
@@ -170,32 +163,103 @@ async function sendOpenEditor(tabId, frameId) {
   }
 }
 
-/** 防止页面热键与 chrome.commands 同时触发时双开 */
+/** 防止连按热键时双开 */
 let scratchOpenInflight = null;
 
+function clampInt(n, min, max) {
+  const v = Math.round(Number(n));
+  if (!Number.isFinite(v)) return min;
+  return Math.min(max, Math.max(min, v));
+}
+
+function normalizeScratchBounds(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const state = src.state === "maximized" ? "maximized" : "normal";
+  const bounds = {
+    width: clampInt(src.width, 320, 10000) || SCRATCH_DEFAULT_BOUNDS.width,
+    height: clampInt(src.height, 240, 10000) || SCRATCH_DEFAULT_BOUNDS.height,
+    state,
+  };
+  if (typeof src.left === "number" && Number.isFinite(src.left)) {
+    bounds.left = Math.round(src.left);
+  }
+  if (typeof src.top === "number" && Number.isFinite(src.top)) {
+    bounds.top = Math.round(src.top);
+  }
+  return bounds;
+}
+
+async function loadScratchBounds() {
+  try {
+    const data = await chrome.storage.local.get([SCRATCH_BOUNDS_KEY]);
+    return normalizeScratchBounds(data?.[SCRATCH_BOUNDS_KEY]);
+  } catch (_) {
+    return { ...SCRATCH_DEFAULT_BOUNDS };
+  }
+}
+
+async function saveScratchBoundsFromWindow(win) {
+  if (!win || win.id == null) return;
+  // 最小化不覆盖；最大化只记 state，保留上次 normal 的 left/top/width/height
+  if (win.state === "minimized") return;
+
+  let prev = {};
+  try {
+    const data = await chrome.storage.local.get([SCRATCH_BOUNDS_KEY]);
+    prev = data?.[SCRATCH_BOUNDS_KEY] || {};
+  } catch (_) {
+    /* ignore */
+  }
+
+  const next = normalizeScratchBounds(prev);
+  if (win.state === "maximized") {
+    next.state = "maximized";
+  } else if (win.state === "normal") {
+    next.state = "normal";
+    if (typeof win.left === "number") next.left = Math.round(win.left);
+    if (typeof win.top === "number") next.top = Math.round(win.top);
+    if (typeof win.width === "number") next.width = clampInt(win.width, 320, 10000);
+    if (typeof win.height === "number") next.height = clampInt(win.height, 240, 10000);
+  } else {
+    return;
+  }
+
+  try {
+    await chrome.storage.local.set({ [SCRATCH_BOUNDS_KEY]: next });
+  } catch (_) {
+    /* ignore */
+  }
+}
+
+async function getScratchWindowId() {
+  try {
+    const stored = await chrome.storage.session.get([SCRATCH_WIN_KEY]);
+    const id = stored?.[SCRATCH_WIN_KEY];
+    return typeof id === "number" ? id : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 /**
- * 临时便贴：单例 popup 窗口。已存在则还原并置顶，不新建。
+ * 临时便贴：单例 popup。记住上次位置/大小/最大化（对齐划词翻译）。
+ * 已存在则置顶；若在任务栏最小化则按上次 state 还原。
  */
 async function openOrFocusScratchpad() {
   if (scratchOpenInflight) return scratchOpenInflight;
 
   scratchOpenInflight = (async () => {
-    let windowId = null;
-    try {
-      const stored = await chrome.storage.session.get([SCRATCH_WIN_KEY]);
-      windowId = stored?.[SCRATCH_WIN_KEY] ?? null;
-    } catch (_) {
-      windowId = null;
-    }
-
-    if (typeof windowId === "number") {
+    const existingId = await getScratchWindowId();
+    if (existingId != null) {
       try {
-        await chrome.windows.get(windowId);
-        await chrome.windows.update(windowId, {
-          focused: true,
-          state: "normal",
-        });
-        return { ok: true, reused: true, windowId };
+        const existing = await chrome.windows.get(existingId);
+        const updateInfo = { focused: true };
+        if (existing.state === "minimized") {
+          const bounds = await loadScratchBounds();
+          updateInfo.state = bounds.state === "maximized" ? "maximized" : "normal";
+        }
+        await chrome.windows.update(existingId, updateInfo);
+        return { ok: true, reused: true, windowId: existingId };
       } catch (_) {
         try {
           await chrome.storage.session.remove(SCRATCH_WIN_KEY);
@@ -205,13 +269,24 @@ async function openOrFocusScratchpad() {
       }
     }
 
-    const win = await chrome.windows.create({
+    const bounds = await loadScratchBounds();
+    const createData = {
       url: chrome.runtime.getURL("scratch/scratch.html"),
       type: "popup",
-      width: 960,
-      height: 720,
       focused: true,
-    });
+    };
+
+    // maximized 不能与 left/top/width/height 同时传
+    if (bounds.state === "maximized") {
+      createData.state = "maximized";
+    } else {
+      createData.width = bounds.width;
+      createData.height = bounds.height;
+      if (typeof bounds.left === "number") createData.left = bounds.left;
+      if (typeof bounds.top === "number") createData.top = bounds.top;
+    }
+
+    const win = await chrome.windows.create(createData);
 
     if (win?.id != null) {
       try {
@@ -219,6 +294,8 @@ async function openOrFocusScratchpad() {
       } catch (_) {
         /* ignore */
       }
+      // 首次创建后立刻记一笔（含浏览器实际落地坐标）
+      await saveScratchBoundsFromWindow(win);
     }
     return { ok: true, reused: false, windowId: win?.id };
   })();
@@ -229,6 +306,12 @@ async function openOrFocusScratchpad() {
     scratchOpenInflight = null;
   }
 }
+
+chrome.windows.onBoundsChanged.addListener(async (win) => {
+  const scratchId = await getScratchWindowId();
+  if (scratchId == null || win?.id !== scratchId) return;
+  await saveScratchBoundsFromWindow(win);
+});
 
 chrome.windows.onRemoved.addListener(async (removedId) => {
   try {
@@ -243,9 +326,6 @@ chrome.windows.onRemoved.addListener(async (removedId) => {
 
 chrome.commands.onCommand.addListener(async (command) => {
   if (command === "open-scratchpad") {
-    // 页面 capture 监听可能已处理；稍等去重，避免双开竞态
-    await new Promise((r) => setTimeout(r, SCRATCH_DEDUPE_DELAY));
-    if (await pageHandledScratchRecently()) return;
     await openOrFocusScratchpad();
     return;
   }

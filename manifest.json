@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "全屏 IDEA 编辑器",
-  "version": "1.4.2",
-  "description": "输入框 F1 全屏编辑；Ctrl+Shift+1 全局召唤可最小化临时便贴（对齐划词翻译窗口快捷键）。",
+  "version": "1.4.4",
+  "description": "输入框 F1 全屏编辑；Chrome 全局快捷键召唤可最小化临时便贴（对齐划词翻译）。",
   "permissions": ["storage", "contextMenus", "activeTab", "webNavigation", "scripting"],
   "host_permissions": ["<all_urls>", "file:///*"],
   "background": {

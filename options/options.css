@@ -93,6 +93,22 @@ body {
   gap: 8px;
 }
 
+.chrome-cmd-block {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.chrome-cmd-block p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.save-row {
+  margin-top: 12px;
+}
+
 .btn {
   appearance: none;
   border: 1px solid #c9ced6;
