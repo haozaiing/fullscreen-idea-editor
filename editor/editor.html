@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>配置内容</title>
+  <link rel="stylesheet" href="../vendor/monaco/vs/editor/editor.main.css" />
+  <link rel="stylesheet" href="editor-page.css" />
+</head>
+<body>
+  <div id="app" class="editor-full-screen">
+    <header class="ife-toolbar" id="toolbar">
+      <div class="ife-formats" id="formatGroup" role="group" aria-label="格式"></div>
+      <div class="ife-actions">
+        <button type="button" class="ife-btn ife-btn-primary" id="btnFormat" title="Shift+Alt+F">格式化</button>
+        <button type="button" class="ife-btn" id="btnMinify" hidden>压缩</button>
+      </div>
+      <div class="ife-toolbar-right">
+        <span class="ife-status" id="status" hidden></span>
+        <span class="ife-esc-hint">按 <kbd>Esc</kbd> 退出并写回</span>
+      </div>
+    </header>
+    <main class="ife-body">
+      <div id="monaco" class="ife-monaco"></div>
+      <div id="loading" class="ife-loading">正在加载编辑器…</div>
+    </main>
+  </div>
+
+  <script src="../vendor/js-yaml/js-yaml.min.js"></script>
+  <script src="language-detect.js"></script>
+  <script src="formatter.js"></script>
+  <!-- Monaco 0.52+：先注入中文文案，再加载 AMD loader -->
+  <script src="../vendor/monaco/vs/nls.messages.zh-cn.js"></script>
+  <script src="../vendor/monaco/vs/loader.js"></script>
+  <script src="editor-page.js"></script>
+</body>
+</html>

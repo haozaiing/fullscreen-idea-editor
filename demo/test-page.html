@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>全屏 IDEA 编辑器 — 测试页</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 32px auto; padding: 0 16px; }
+    label { display: block; margin: 16px 0 6px; font-weight: 600; }
+    textarea, input { width: 100%; font-family: ui-monospace, monospace; }
+    textarea { min-height: 280px; }
+    [contenteditable] {
+      border: 1px solid #ccc; padding: 8px; min-height: 80px;
+      font-family: ui-monospace, monospace;
+    }
+    .hint { color: #666; font-size: 14px; }
+    kbd {
+      display: inline-block; padding: 1px 5px; border: 1px solid #bbb;
+      border-radius: 3px; background: #f4f4f4; font-size: 12px;
+    }
+    #log { margin-top: 24px; white-space: pre-wrap; background: #f6f6f6; padding: 12px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>扩展测试页</h1>
+  <p class="hint">
+    加载扩展后，聚焦下方任一字段，按 <kbd>F1</kbd>（Nacos 同款：页面主世界 <code>preventDefault</code>）
+    或 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>。快捷键可在扩展图标 →「快捷键设置」里改。
+  </p>
+
+  <label for="ta">YAML（模拟 Nacos application.yml）</label>
+  <textarea id="ta" name="application.yml"># sample Spring config
+server:
+  port: 8080
+  servlet:
+    context-path: /highrise-fire-gateway
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB   # 单文件大小限制
+      max-request-size: 100MB
+  cloud:
+    gateway:
+      httpclient:
+        pool:
+          max-connections: 500
+          max-idle-time: 30s
+        connect-timeout: 5000
+        response-timeout: 10s
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    password: secret
+    jedis:
+      pool:
+        max-active: 8
+        max-wait: -1
+        max-idle: 8
+        min-idle: 0
+</textarea>
+
+  <label for="json">JSON</label>
+  <textarea id="json" name="demo.json">{
+  "name": "demo",
+  "enabled": true,
+  "port": 8848
+}</textarea>
+
+  <label for="inp">Input</label>
+  <input id="inp" type="text" name="title" value="一行配置标题" />
+
+  <label>Contenteditable</label>
+  <div id="ce" contenteditable="true">可编辑区块内容</div>
+
+  <div id="log">事件日志会显示在这里…</div>
+  <script>
+    const log = document.getElementById("log");
+    function bind(el, name) {
+      el.addEventListener("input", () => {
+        log.textContent = `[input] ${name}: ` + (el.value ?? el.innerText).slice(0, 200);
+      });
+      el.addEventListener("change", () => {
+        log.textContent += `\n[change] ${name}`;
+      });
+    }
+    bind(document.getElementById("ta"), "yaml");
+    bind(document.getElementById("json"), "json");
+    bind(document.getElementById("inp"), "input");
+    bind(document.getElementById("ce"), "contenteditable");
+  </script>
+</body>
+</html>

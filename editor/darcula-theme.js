@@ -1,0 +1,77 @@
+/**
+ * JetBrains Darcula-inspired Monaco theme (aligned with IDEA / Nacos dark editor look).
+ */
+(function (global) {
+  "use strict";
+
+  const IDEA_DARCULA = {
+    base: "vs-dark",
+    inherit: true,
+    rules: [
+      { token: "", foreground: "A9B7C6", background: "2B2B2B" },
+      { token: "comment", foreground: "808080" },
+      { token: "comment.yaml", foreground: "629755" },
+      { token: "string", foreground: "6A8759" },
+      { token: "string.yaml", foreground: "CC7832" },
+      { token: "number", foreground: "6897BB" },
+      { token: "keyword", foreground: "CC7832" },
+      { token: "delimiter", foreground: "A9B7C6" },
+      { token: "type", foreground: "B3B3B3" },
+      { token: "tag", foreground: "E8BF6A" },
+      { token: "attribute.name", foreground: "BABABA" },
+      { token: "attribute.value", foreground: "A5C261" },
+      { token: "metatag", foreground: "BBB529" },
+      { token: "key", foreground: "9876AA" },
+      { token: "key.yaml", foreground: "9876AA" },
+      { token: "type.yaml", foreground: "CC7832" },
+      { token: "number.yaml", foreground: "6897BB" },
+      { token: "string.key.json", foreground: "9876AA" },
+      { token: "string.value.json", foreground: "6A8759" },
+      { token: "keyword.json", foreground: "CC7832" },
+      { token: "number.json", foreground: "6897BB" },
+    ],
+    colors: {
+      "editor.background": "#2B2B2B",
+      "editor.foreground": "#A9B7C6",
+      "editorLineNumber.foreground": "#606366",
+      "editorLineNumber.activeForeground": "#A4A3A3",
+      "editorCursor.foreground": "#BBBBBB",
+      "editor.selectionBackground": "#214283",
+      "editor.inactiveSelectionBackground": "#3A3A3A",
+      "editor.lineHighlightBackground": "#323232",
+      "editor.lineHighlightBorder": "#32323200",
+      "editorIndentGuide.background": "#3C3F41",
+      "editorIndentGuide.activeBackground": "#606366",
+      "editorWhitespace.foreground": "#3C3F41",
+      "editorGutter.background": "#313335",
+      "editorWidget.background": "#3C3F41",
+      "editorWidget.border": "#555555",
+      "editorSuggestWidget.background": "#3C3F41",
+      "editorSuggestWidget.border": "#555555",
+      "editorSuggestWidget.selectedBackground": "#365880",
+      "editorHoverWidget.background": "#3C3F41",
+      "editorHoverWidget.border": "#555555",
+      "editor.findMatchBackground": "#32593D",
+      "editor.findMatchHighlightBackground": "#314365",
+      "scrollbarSlider.background": "#79797966",
+      "scrollbarSlider.hoverBackground": "#646464B3",
+      "scrollbarSlider.activeBackground": "#BFBFBF66",
+      "minimap.background": "#2B2B2B",
+      "minimapSlider.background": "#79797966",
+      "minimap.selectionHighlight": "#214283",
+      "focusBorder": "#4A6EA000",
+      "input.background": "#45494A",
+      "input.foreground": "#A9B7C6",
+      "input.border": "#646464",
+      "dropdown.background": "#3C3F41",
+      "dropdown.foreground": "#A9B7C6",
+      "list.activeSelectionBackground": "#365880",
+      "list.hoverBackground": "#464A4D",
+    },
+  };
+
+  global.IdeaDarculaTheme = {
+    name: "idea-darcula",
+    data: IDEA_DARCULA,
+  };
+})(window);

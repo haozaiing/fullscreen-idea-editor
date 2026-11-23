@@ -1,0 +1,76 @@
+{
+  "manifest_version": 3,
+  "name": "全屏 IDEA 编辑器",
+  "version": "1.4.2",
+  "description": "输入框 F1 全屏编辑；Ctrl+Shift+1 全局召唤可最小化临时便贴（对齐划词翻译窗口快捷键）。",
+  "permissions": ["storage", "contextMenus", "activeTab", "webNavigation", "scripting"],
+  "host_permissions": ["<all_urls>", "file:///*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>", "file:///*"],
+      "js": ["shared/settings.js", "content/field-finder.js", "content/drafts.js", "content/editor-ui.js", "content/content.js"],
+      "css": ["content/editor.css"],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "inject/nacos-hotkeys.js",
+        "editor/*",
+        "scratch/*",
+        "shared/*",
+        "vendor/js-yaml/*",
+        "vendor/monaco/vs/*",
+        "vendor/monaco/vs/*/*",
+        "vendor/monaco/vs/*/*/*",
+        "vendor/monaco/vs/*/*/*/*"
+      ],
+      "matches": ["<all_urls>", "file:///*"]
+    }
+  ],
+  "commands": {
+    "open-fullscreen-editor": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+E",
+        "windows": "Ctrl+Shift+E",
+        "mac": "Command+Shift+E",
+        "linux": "Ctrl+Shift+E"
+      },
+      "description": "在全屏 IDEA 编辑器中打开当前文本框"
+    },
+    "open-scratchpad": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+1",
+        "windows": "Ctrl+Shift+1",
+        "mac": "Command+Shift+1",
+        "linux": "Ctrl+Shift+1"
+      },
+      "description": "打开或置顶临时便贴窗口（全局，对齐划词翻译 Ctrl+Shift+数字）",
+      "global": true
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "全屏 IDEA 编辑器",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}

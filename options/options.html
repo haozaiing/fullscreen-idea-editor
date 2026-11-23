@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>全屏 IDEA 编辑器 — 设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <h1>全屏 IDEA 编辑器</h1>
+      <p>快捷键设计对齐 Nacos：在页面 <code>body</code> 上监听 <code>keydown</code>，对触发键调用 <code>preventDefault()</code>，避免 Chrome 帮助页抢走 F1。</p>
+    </header>
+
+    <section class="card">
+      <h2>打开全屏编辑器（输入框）</h2>
+      <p class="muted">光标在输入框时生效。默认 <strong>F1</strong>。无输入框聚焦时按此键无操作。点击下方输入框后按下组合键即可改绑。</p>
+
+      <label class="field">
+        <span>输入框编辑快捷键</span>
+        <input id="hotkeyInput" type="text" readonly placeholder="按下组合键，例如 F1" />
+      </label>
+      <div class="row">
+        <button type="button" class="btn" id="btnResetHotkey">恢复默认 F1</button>
+        <button type="button" class="btn" id="btnClearHotkey">清除</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>临时便贴（独立窗口）</h2>
+      <p class="muted">对齐划词翻译召唤窗：独立可最小化窗口；再按同一快捷键置顶已有窗口。默认 <strong>Ctrl+Shift+1</strong>（Chrome 全局命令，不依赖当前网页是否注入脚本）。内容保存在本地，Esc 关闭窗口。</p>
+      <p class="muted">若快捷键无反应：打开下方「Chrome 快捷键页」，确认「打开或置顶临时便贴」已绑定为 <code>Ctrl+Shift+1</code>，并将范围设为 <strong>全局</strong>（Global）。</p>
+
+      <label class="field">
+        <span>便贴快捷键</span>
+        <input id="scratchHotkeyInput" type="text" readonly placeholder="按下组合键，例如 Ctrl+Shift+1" />
+      </label>
+      <div class="row">
+        <button type="button" class="btn" id="btnResetScratchHotkey">恢复默认 Ctrl+Shift+1</button>
+        <button type="button" class="btn" id="btnClearScratchHotkey">清除</button>
+        <button type="button" class="btn primary" id="btnSave">保存</button>
+      </div>
+      <p id="saveMsg" class="msg" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>兼容快捷键</h2>
+      <label class="check">
+        <input type="checkbox" id="legacyCtrlShiftE" />
+        <span>启用 Ctrl+Shift+E / ⌘⇧E（页面内监听）</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="legacyAltShiftE" />
+        <span>启用 Alt+Shift+E（Windows 可能与输入法冲突）</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="enableChromeCommand" />
+        <span>启用 Chrome 命令快捷键（见下方链接）</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Chrome 扩展命令</h2>
+      <p class="muted">Manifest <code>commands</code> 绑定需在浏览器快捷键页修改（扩展无法直接改系统级命令表）。</p>
+      <p>输入框编辑命令：<code id="chromeCommand">读取中…</code></p>
+      <p>临时便贴命令：<code id="chromeScratchCommand">读取中…</code></p>
+      <button type="button" class="btn" id="btnOpenShortcuts">打开 chrome://extensions/shortcuts</button>
+      <p class="muted">便贴默认走 Chrome <strong>全局</strong>命令（与梦想划词翻译 Ctrl+Shift+数字 同类）。若显示「未绑定」，请在 shortcuts 页手动设为 <code>Ctrl+Shift+1</code> 并选「全局」。页面内自定义快捷键仍由内容脚本 capture 兜底。</p>
+    </section>
+
+    <section class="card">
+      <h2>使用说明</h2>
+      <ol>
+        <li>聚焦网页输入框 → 按 F1（可改）→ 全屏编辑 → Esc 写回</li>
+        <li>任意处按 Ctrl+Shift+1（可改）→ 打开临时便贴独立窗口；再按则置顶已有窗口</li>
+        <li>便贴窗口 Esc 关闭并自动保存；可最小化到任务栏</li>
+      </ol>
+    </section>
+  </main>
+  <script src="../shared/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>全屏 IDEA 编辑器</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="box">
+    <h1>全屏 IDEA 编辑器</h1>
+    <p class="line">输入框编辑：<strong id="hotkey">F1</strong></p>
+    <p class="line">临时便贴：<strong id="scratchHotkey">Ctrl+Shift+1</strong></p>
+    <p class="line muted">Chrome 命令：<span id="chromeCmd">…</span></p>
+    <div class="actions">
+      <button type="button" class="btn primary" id="btnOpen">打开当前页编辑器</button>
+      <button type="button" class="btn" id="btnScratch">打开临时便贴</button>
+      <button type="button" class="btn" id="btnOptions">快捷键设置</button>
+      <button type="button" class="btn" id="btnShortcuts">Chrome 快捷键页</button>
+    </div>
+    <p class="hint">便贴是独立可最小化窗口；再按快捷键会置顶已有窗口。</p>
+  </div>
+  <script src="../shared/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

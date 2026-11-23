@@ -1,0 +1,14 @@
+{
+  "name": "fullscreen-idea-editor",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Chrome MV3: F1 / Ctrl+Shift+E opens Nacos-like Monaco IDEA Darcula fullscreen editor for page inputs.",
+  "scripts": {
+    "vendor:monaco": "node -e \"const fs=require('fs');const path=require('path');const src=path.join('node_modules','monaco-editor','min','vs');const dst=path.join('vendor','monaco','vs');fs.rmSync(dst,{recursive:true,force:true});fs.cpSync(src,dst,{recursive:true});console.log('vendored',src,'->',dst);\""
+  },
+  "license": "MIT",
+  "dependencies": {
+    "js-yaml": "4.1.0",
+    "monaco-editor": "0.52.2"
+  }
+}

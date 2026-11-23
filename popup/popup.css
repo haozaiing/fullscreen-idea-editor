@@ -1,0 +1,56 @@
+body {
+  margin: 0;
+  width: 300px;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1f2937;
+  background: #fff;
+}
+
+.box {
+  padding: 14px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.line {
+  margin: 0 0 4px;
+  font-size: 12px;
+}
+
+.muted {
+  color: #6b7280;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid #c9ced6;
+  background: #f8fafc;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.btn.primary {
+  background: #365880;
+  border-color: #365880;
+  color: #fff;
+}
+
+.hint {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: #6b7280;
+  line-height: 1.45;
+}

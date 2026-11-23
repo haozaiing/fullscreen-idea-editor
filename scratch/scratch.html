@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>临时便贴</title>
+  <link rel="stylesheet" href="../vendor/monaco/vs/editor/editor.main.css" />
+  <link rel="stylesheet" href="../editor/editor-page.css" />
+</head>
+<body>
+  <div id="app" class="editor-full-screen">
+    <header class="ife-toolbar" id="toolbar">
+      <span class="ife-title">临时便贴</span>
+      <div class="ife-formats" id="formatGroup" role="group" aria-label="格式"></div>
+      <div class="ife-actions">
+        <button type="button" class="ife-btn ife-btn-primary" id="btnFormat" title="Shift+Alt+F">格式化</button>
+        <button type="button" class="ife-btn" id="btnMinify" hidden>压缩</button>
+        <button type="button" class="ife-btn" id="btnCopy">复制全部</button>
+        <button type="button" class="ife-btn" id="btnClear">清空</button>
+      </div>
+      <div class="ife-toolbar-right">
+        <span class="ife-status" id="status" hidden></span>
+        <span class="ife-esc-hint">按 <kbd>Esc</kbd> 关闭窗口</span>
+      </div>
+    </header>
+    <main class="ife-body">
+      <div id="monaco" class="ife-monaco"></div>
+      <div id="loading" class="ife-loading">正在加载便贴…</div>
+    </main>
+  </div>
+
+  <script src="../vendor/js-yaml/js-yaml.min.js"></script>
+  <script src="../editor/language-detect.js"></script>
+  <script src="../editor/formatter.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="../vendor/monaco/vs/nls.messages.zh-cn.js"></script>
+  <script src="../vendor/monaco/vs/loader.js"></script>
+  <script src="scratch-page.js"></script>
+</body>
+</html>
