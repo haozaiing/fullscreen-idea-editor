@@ -8,7 +8,7 @@ Chrome / Edge **Manifest V3** 扩展：在网页输入框里用 **JetBrains Darc
 
 临时便贴（Monaco + Darcula，可切换 TEXT / JSON / MD / YAML / XML）：
 
-![临时便贴效果图](docs/screenshots/scratchpad.png)
+![img.png](img.png)
 
 ## 功能
 
